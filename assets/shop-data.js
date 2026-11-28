@@ -9298,6 +9298,100 @@ window.SHOP_DATA = /*JSON-START*/{
       }
     },
     {
+      "id": "spb-new-year",
+      "title": "В ожидании чуда",
+      "caption": "Санкт-Петербург",
+      "img": "img/shop/spb-new-year.webp",
+      "thumb": "img/shop/thumb/spb-new-year.webp",
+      "w": 2576,
+      "h": 1932,
+      "tags": [
+        "city"
+      ],
+      "back": "img/shop/back/spb-new-year.webp",
+      "backL": "img/shop/back/spb-new-year-l.webp",
+      "themes": [
+        "winter",
+        "city"
+      ],
+      "region": "spb"
+    },
+    {
+      "id": "spb-red-bridge",
+      "title": "Красный мост",
+      "caption": "Санкт-Петербург",
+      "img": "img/shop/spb-red-bridge.webp",
+      "thumb": "img/shop/thumb/spb-red-bridge.webp",
+      "w": 2576,
+      "h": 1932,
+      "tags": [
+        "city"
+      ],
+      "back": "img/shop/back/spb-red-bridge.webp",
+      "backL": "img/shop/back/spb-red-bridge-l.webp",
+      "themes": [
+        "water",
+        "city"
+      ],
+      "region": "spb"
+    },
+    {
+      "id": "spb-barclay",
+      "title": "Памятник Барклаю де Толли",
+      "caption": "Санкт-Петербург",
+      "img": "img/shop/spb-barclay.webp",
+      "thumb": "img/shop/thumb/spb-barclay.webp",
+      "w": 1717,
+      "h": 2576,
+      "tags": [
+        "city"
+      ],
+      "back": "img/shop/back/spb-barclay.webp",
+      "backL": "img/shop/back/spb-barclay-l.webp",
+      "themes": [
+        "water",
+        "city"
+      ],
+      "region": "spb"
+    },
+    {
+      "id": "spb-admiralty",
+      "title": "Шпиль Адмиралтейства",
+      "caption": "Санкт-Петербург",
+      "img": "img/shop/spb-admiralty.webp",
+      "thumb": "img/shop/thumb/spb-admiralty.webp",
+      "w": 1717,
+      "h": 2576,
+      "tags": [
+        "city"
+      ],
+      "back": "img/shop/back/spb-admiralty.webp",
+      "backL": "img/shop/back/spb-admiralty-l.webp",
+      "themes": [
+        "autumn",
+        "city"
+      ],
+      "region": "spb"
+    },
+    {
+      "id": "spb-nicholas",
+      "title": "Памятник Николаю I",
+      "caption": "Санкт-Петербург",
+      "img": "img/shop/spb-nicholas.webp",
+      "thumb": "img/shop/thumb/spb-nicholas.webp",
+      "w": 1932,
+      "h": 2576,
+      "tags": [
+        "city"
+      ],
+      "back": "img/shop/back/spb-nicholas.webp",
+      "backL": "img/shop/back/spb-nicholas-l.webp",
+      "themes": [
+        "city"
+      ],
+      "region": "spb"
+    },
+    {
       "id": "aw-116",
       "title": "Осень в горах",
       "caption": "Камчатка",
