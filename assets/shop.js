@@ -33,6 +33,8 @@
   function partsOf(w) { var b = baseOf(w); return b && b.triptych ? b.triptych.map(work).filter(Boolean) : null; }
   var PART_SHORT = ['Левая', 'Центральная', 'Правая'];
   function variants(w) { var b = baseOf(w), p = b && b.pair && work(b.pair); return p ? [b, p] : [b]; }
+  // ориентация открытки: поле orient ('h'/'v') важнее пропорций файла (квадратные кадры)
+  function cardLand(c) { return c.orient ? c.orient === 'h' : c.w >= c.h; }
   function orientName(w) { return w.w > w.h ? 'Горизонтальная' : w.h > w.w ? 'Вертикальная' : 'Квадрат'; }
   function method(id) { return (D.delivery.methods || []).filter(function (m) { return m.id === id && m.enabled; })[0] || null; }
   var store = {
@@ -126,7 +128,7 @@
     }).join('') + '</span>';
   }
   function postcardMock(card, set) {
-    var land = card.w >= card.h, car = land ? 1.5 : 1 / 1.5, cw = land ? 52 : 36;
+    var land = cardLand(card), car = land ? 1.5 : 1 / 1.5, cw = land ? 52 : 36;
     var back = card.back ? '<span class="pc-card back real" style="--back:url(\'' + abs(card.back) + '\')"></span>' : '';
     return '<span class="pc-mk" style="--img:url(\'' + abs(card.thumb) + '\');--cw:' + cw + 'cqw;--car:' + car + '" aria-hidden="true">' + back + '<span class="pc-card front' + (back ? '' : ' single') + '"></span></span>';
   }
@@ -136,7 +138,7 @@
     if (cover) cards.forEach(function (c, i) { if (c.id === cover) ci = i; });
     if (ci >= 0) { top = cards.filter(function (c, i) { return i !== ci; }).slice(0, 2); top.push(cards[ci]); }
     top.forEach(function (c, i) {
-      var land = c.w >= c.h, car = land ? 1.5 : 1 / 1.5, cw = land ? 44 : 30;
+      var land = cardLand(c), car = land ? 1.5 : 1 / 1.5, cw = land ? 44 : 30;
       var t = ['rotate(-10deg) translate(-26%,-4%)', 'rotate(3deg) translate(0,-8%)', 'rotate(12deg) translate(26%,4%)'][i];
       out += '<span class="pc-card front" style="--img:url(\'' + abs(c.thumb) + '\');--cw:' + cw + 'cqw;--car:' + car + ';transform:' + t + '"></span>';
     });
@@ -148,7 +150,7 @@
     var pos = [[-27, -16, -14], [3, -22, 6], [-22, 18, 9], [9, 12, -7], [31, 19, 15], [-2, -2, -3]];
     var out = '';
     ids.map(function (id) { return D.postcards.filter(function (c) { return c.id === id; })[0]; }).filter(Boolean).forEach(function (c, i) {
-      var p = pos[i % pos.length], land = c.w >= c.h;
+      var p = pos[i % pos.length], land = cardLand(c);
       out += '<span class="pc-card front" style="--img:url(\'' + abs(c.thumb) + '\');--cw:' + (land ? 30 : 20) + 'cqw;--car:' + (land ? 1.5 : 1 / 1.5) +
         ';transform:translate(' + p[0] + 'cqw,' + p[1] + 'cqw) rotate(' + p[2] + 'deg)"></span>';
     });
@@ -857,7 +859,7 @@
     $('#svTitle').textContent = st.title;
     $('#svLead').textContent = cards.length + ' ' + plural(cards.length, 'открытка', 'открытки', 'открыток') + ' 10 × 15 см' + (st.lead ? ' · ' + st.lead : '');
     $('#svGrid').innerHTML = cards.map(function (c) {
-      var land = c.w >= c.h;
+      var land = cardLand(c);
       return '<figure class="sv-card' + (land ? '' : ' v') + '"><button type="button" data-view-card="' + esc(c.id) + '" data-in-set="' + esc(st.id) + '" aria-label="«' + esc(c.title) + '» крупно"><img src="' + esc(cards.length > 8 ? c.thumb : c.img) + '" alt="' + esc(c.title) + '" loading="lazy"></button>' +
         '<figcaption><b>' + esc(c.short || c.title) + '</b>' + (c.caption && c.caption !== c.title ? '<span>' + esc(c.caption) + '</span>' : '') + '</figcaption></figure>';
     }).join('');
@@ -882,7 +884,7 @@
   var cv = { list: [], i: 0, last: null };
   function cvShow() {
     var c = cv.list[cv.i], pc = product('postcard'); if (!c) return;
-    var land = c.w >= c.h, flip = $('#cvFlip');
+    var land = cardLand(c), flip = $('#cvFlip');
     flip.classList.remove('flipped'); flip.classList.toggle('v', !land);
     $('#cvFront').src = c.img; $('#cvFront').alt = c.title + ' — лицевая сторона';
     $('#cvBack').src = c.backL || c.back || ''; $('#cvBack').alt = c.title + ' — оборот';

@@ -4991,7 +4991,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "aw": {
         "c": "Концептуальный минимализм",
         "top": 26
-      }
+      },
+      "orient": "v"
     },
     {
       "id": "autumn-gate",
@@ -7862,7 +7863,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "aw": {
         "c": "Оранжевый цвет",
         "top": 30
-      }
+      },
+      "orient": "h"
     },
     {
       "id": "aw-45",
@@ -7923,7 +7925,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "aw": {
         "c": "Миниатюрный мир",
         "top": 5
-      }
+      },
+      "orient": "v"
     },
     {
       "id": "aw-48",
@@ -8043,7 +8046,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "aw": {
         "c": "Цветы",
         "top": 13
-      }
+      },
+      "orient": "v"
     },
     {
       "id": "aw-54",
@@ -8179,7 +8183,7 @@ window.SHOP_DATA = /*JSON-START*/{
     {
       "id": "aw-60",
       "title": "Улитка",
-      "caption": "Новосибирск",
+      "caption": "Тырныауз, Приэльбрусье",
       "img": "img/shop/aw-60.webp",
       "thumb": "img/shop/thumb/aw-60.webp",
       "w": 4032,
@@ -8191,7 +8195,7 @@ window.SHOP_DATA = /*JSON-START*/{
         "macro",
         "animals"
       ],
-      "region": "novosibirsk",
+      "region": "kavkaz",
       "aw": {
         "c": "Мобильное фото: Движение",
         "top": 13
@@ -8560,7 +8564,7 @@ window.SHOP_DATA = /*JSON-START*/{
     },
     {
       "id": "aw-78",
-      "title": "Река сверху",
+      "title": "р. Тарбаган",
       "caption": "Камчатка",
       "img": "img/shop/aw-78.webp",
       "thumb": "img/shop/thumb/aw-78.webp",
@@ -9229,7 +9233,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "aw": {
         "c": "Осень в городе",
         "top": 16
-      }
+      },
+      "orient": "v"
     },
     {
       "id": "aw-113",
