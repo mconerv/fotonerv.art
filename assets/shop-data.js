@@ -5149,7 +5149,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "aw": {
         "c": "Чёрно-белый город",
         "top": 22
-      }
+      },
+      "region": "novosibirsk"
     },
     {
       "id": "larch-ridge",
@@ -5557,7 +5558,7 @@ window.SHOP_DATA = /*JSON-START*/{
     },
     {
       "id": "oil-lamp",
-      "title": "Керосиновая лампа",
+      "title": "Домашний уют",
       "caption": "Кольский полуостров",
       "img": "img/shop/oil-lamp.webp",
       "thumb": "img/shop/thumb/oil-lamp.webp",
