@@ -9303,8 +9303,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "caption": "Санкт-Петербург",
       "img": "img/shop/spb-new-year.webp",
       "thumb": "img/shop/thumb/spb-new-year.webp",
-      "w": 2576,
-      "h": 1932,
+      "w": 7000,
+      "h": 5250,
       "tags": [
         "city"
       ],
@@ -9322,8 +9322,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "caption": "Санкт-Петербург",
       "img": "img/shop/spb-red-bridge.webp",
       "thumb": "img/shop/thumb/spb-red-bridge.webp",
-      "w": 2576,
-      "h": 1932,
+      "w": 7000,
+      "h": 5250,
       "tags": [
         "city"
       ],
@@ -9341,8 +9341,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "caption": "Санкт-Петербург",
       "img": "img/shop/spb-barclay.webp",
       "thumb": "img/shop/thumb/spb-barclay.webp",
-      "w": 1717,
-      "h": 2576,
+      "w": 7000,
+      "h": 10500,
       "tags": [
         "city"
       ],
@@ -9360,8 +9360,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "caption": "Санкт-Петербург",
       "img": "img/shop/spb-admiralty.webp",
       "thumb": "img/shop/thumb/spb-admiralty.webp",
-      "w": 1717,
-      "h": 2576,
+      "w": 7000,
+      "h": 10500,
       "tags": [
         "city"
       ],
@@ -9379,8 +9379,8 @@ window.SHOP_DATA = /*JSON-START*/{
       "caption": "Санкт-Петербург",
       "img": "img/shop/spb-nicholas.webp",
       "thumb": "img/shop/thumb/spb-nicholas.webp",
-      "w": 1932,
-      "h": 2576,
+      "w": 7000,
+      "h": 9333,
       "tags": [
         "city"
       ],
