@@ -1,5 +1,6 @@
 /* FotoNerv · данные магазина. Правьте только JSON между маркерами — его же читает серверная функция. */
-window.SHOP_DATA = /*JSON-START*/{
+window.SHOP_DATA = /*JSON-START*/
+{
   "_readme": [
     "Данные магазина. Между маркерами JSON-START и JSON-END — строгий JSON (двойные кавычки, без комментариев и висячих запятых):",
     "этот же файл читает серверная функция и по нему пересчитывает цены, поэтому цена на сайте и в оплате всегда одна.",
@@ -14,7 +15,8 @@ window.SHOP_DATA = /*JSON-START*/{
     "Открытки: postcards — по работам каталога; products.postcard.sets — наборы (cards: id открыток или \"all\"), anyN — любые n открыток поштучно стоят как набор (скидка считается в quote). Только открытки — Почта шлёт заказным письмом (до 100 г) или заказной бандеролью.",
     "products.postcard.sets[].cover — id открытки, которая лежит сверху на превью набора (необязательно).",
     "postcards[].themes — темы для фильтра поштучных открыток (ключи из products.postcard.themes); postcards[].region — ключ из products.postcard.regions.",
-    "short — необязательное короткое название для подписи в сетке каталога и наборов; крупный просмотр, оборот, корзина и заказ берут полное title."
+    "short — необязательное короткое название для подписи в сетке каталога и наборов; крупный просмотр, оборот, корзина и заказ берут полное title.",
+    "Варианты одного кадра (не ориентация): у основной работы pair + variant (подпись кнопки) + variantLabel (заголовок группы) + variantsNote (подпись в карточке), у пары pairOf + variant."
   ],
   "version": "2026-11-17",
   "seller": {
@@ -27,6 +29,10 @@ window.SHOP_DATA = /*JSON-START*/{
     "telegram": "mconerv"
   },
   "shop": {
+    "previewSize": [
+      40,
+      60
+    ],
     "productionDays": "до 5 рабочих дней",
     "maxQty": 10
   },
@@ -2195,6 +2201,63 @@ window.SHOP_DATA = /*JSON-START*/{
     }
   },
   "works": [
+    {
+      "id": "kav-milky-way-tyrnyauz",
+      "title": "Млечный путь над Тырныаузом",
+      "caption": "Кабардино-Балкария",
+      "img": "img/shop/kav-milky-way-tyrnyauz.webp",
+      "thumb": "img/shop/thumb/kav-milky-way-tyrnyauz.webp",
+      "w": 7000,
+      "h": 10500,
+      "products": [
+        "canvas",
+        "foam"
+      ],
+      "tags": [
+        "sky",
+        "mountains"
+      ]
+    },
+    {
+      "id": "kam-stars-branches-red",
+      "title": "Звёзды Камчатки",
+      "caption": "Камчатка",
+      "img": "img/shop/kam-stars-branches-red.webp",
+      "thumb": "img/shop/thumb/kam-stars-branches-red.webp",
+      "w": 7000,
+      "h": 4667,
+      "products": [
+        "canvas",
+        "foam"
+      ],
+      "tags": [
+        "sky",
+        "forest"
+      ],
+      "pair": "kam-stars-branches",
+      "variant": "Красные ветви",
+      "variantLabel": "Вариант",
+      "variantsNote": "красные или чёрные ветви"
+    },
+    {
+      "id": "kam-stars-branches",
+      "title": "Звёзды Камчатки · чёрные ветви",
+      "caption": "Камчатка",
+      "img": "img/shop/kam-stars-branches.webp",
+      "thumb": "img/shop/thumb/kam-stars-branches.webp",
+      "w": 7000,
+      "h": 4667,
+      "products": [
+        "canvas",
+        "foam"
+      ],
+      "tags": [
+        "sky",
+        "forest"
+      ],
+      "pairOf": "kam-stars-branches-red",
+      "variant": "Чёрные ветви"
+    },
     {
       "id": "misty-river",
       "title": "Река в тумане",
@@ -9518,4 +9581,5 @@ window.SHOP_DATA = /*JSON-START*/{
       "Деревня"
     ]
   ]
-}/*JSON-END*/;
+}
+/*JSON-END*/;

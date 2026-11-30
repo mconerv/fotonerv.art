@@ -176,20 +176,32 @@
       '<span class="pcard-t">' + esc(w.short || w.title) + '</span>' +
       '<span class="pcard-m"><span>' + esc(w.caption || 'Триптих') + '</span><span>от <b>' + rub(min) + '</b> / часть</span></span></button>';
   }
+  // Формат превью: один для всего каталога (shop.previewSize, по умолчанию 40 × 60 — 2:3), чтобы карточки
+  // выглядели одинаково и показывали реальный формат печати. Если у работы его нет (квадрат) —
+  // ближайший к 2:3 по пропорциям, затем ближе к 60 см по длинной стороне.
+  function previewPick(w, pid) {
+    var sizes = C.sizesFor(D, w, pid); if (!sizes.length) return null;
+    var ref = (D.shop && D.shop.previewSize) || [40, 60], rr = ref[1] / ref[0];
+    var hit = sizes.filter(function (x) { return x.size.a === ref[0] && x.size.b === ref[1]; })[0];
+    if (hit) return hit;
+    return sizes.slice().sort(function (x, y) {
+      return Math.abs(x.size.b / x.size.a - rr) - Math.abs(y.size.b / y.size.a - rr) || Math.abs(x.size.b - ref[1]) - Math.abs(y.size.b - ref[1]);
+    })[0];
+  }
+  var PREVIEW_K = 0.88;   // cqw на 1 см: все отпечатки в карточках в одном масштабе
   function cardFor(w) {
     var pts = partsOf(w); if (pts) return tripCard(w, pts);
     var pid = (w.products || [])[0], min = minAny(w), sizes = C.sizesFor(D, w, pid);
     if (min == null || !sizes.length) return '';
-    var ex = sizes.filter(function (x) { return x.fit === 'exact'; }), pool = ex.length ? ex : sizes;
-    var mid = pool[Math.min(1, pool.length - 1)].size, o = C.orient(w, mid);
+    var mid = previewPick(w, pid).size, o = C.orient(w, mid);
     var opt = product(pid).options[product(pid).options.length - 1];
     var two = variants(w).length > 1;
     return '<button type="button" class="pcard" data-open="' + esc(w.id) + '" data-product="' + pid + '" data-tags="' + esc((w.tags || []).join(' ')) + '">' +
       '<span class="pcard-vis">' + (w.award ? '<span class="award">' + AWARD_ICON + esc(w.award.title) + '</span>' : '') +
-      mock3d({ kind: pid, img: w.thumb, iw: w.w, ih: w.h, wcm: o.w, hcm: o.h, depth: opt.depth, boxH: 80 }) +
+      mock3d({ kind: pid, img: w.thumb, iw: w.w, ih: w.h, wcm: o.w, hcm: o.h, depth: opt.depth, boxH: 80, fillW: o.w * PREVIEW_K / 100, fillH: 1 }) +
       '<span class="pcard-go">Выбрать размер</span></span>' +
       '<span class="pcard-t">' + esc(w.short || w.title) + '</span>' +
-      '<span class="pcard-m"><span>' + esc(w.caption || '') + (two ? ' · 2 ориентации' : '') + '</span><span>от <b>' + rub(min) + '</b></span></span></button>';
+      '<span class="pcard-m"><span>' + esc(w.caption || '') + (two ? ' · ' + (w.variantsNote || '2 ориентации') : '') + '</span><span>от <b>' + rub(min) + '</b></span></span></button>';
   }
   function ratioLabel(s) {
     var r = s.b / s.a;
@@ -453,6 +465,9 @@
   }
   function pickDefaults() {
     var sizes = C.sizesFor(D, cfg.work, cfg.product);
+    if (!sizes.some(function (x) { return x.size.id === cfg.size; }) && !partsOf(cfg.work)) {
+      var pk = previewPick(cfg.work, cfg.product); cfg.size = pk && pk.size.id;
+    }
     if (!sizes.some(function (x) { return x.size.id === cfg.size; })) {
       var ex = sizes.filter(function (x) { return x.cut.part <= 0.08; }), pool = ex.length ? ex : sizes;
       var best = pool[0], d = Infinity;   // по умолчанию — обрезка не больше 8 % и ближе к 60 см по длинной стороне
@@ -495,8 +510,10 @@
     $('#cfgTitle').textContent = baseOf(w).title;
     var vs = variants(w);
     $('#cfgOrientWrap').hidden = vs.length < 2;
+    var vl = baseOf(w).variantLabel || 'Ориентация кадра';
+    $('#cfgOrientWrap .lbl').textContent = vl; $('#cfgOrient').setAttribute('aria-label', vl);
     $('#cfgOrient').innerHTML = vs.length < 2 ? '' : vs.map(function (v) {
-      return '<button type="button" data-w="' + esc(v.id) + '" aria-pressed="' + (v.id === w.id) + '">' + orientName(v) + '</button>';
+      return '<button type="button" data-w="' + esc(v.id) + '" aria-pressed="' + (v.id === w.id) + '">' + esc(v.variant || orientName(v)) + '</button>';
     }).join('');
     $('#cfgCap').textContent = baseOf(w).caption || w.caption || '';
     var pts = partsOf(w);
