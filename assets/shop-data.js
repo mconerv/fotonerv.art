@@ -1823,7 +1823,8 @@ window.SHOP_DATA = /*JSON-START*/
             "kav-snow-peaks",
             "kav-frost-leaves",
             "kav-cable-car",
-            "kav-valley-clouds"
+            "kav-valley-clouds",
+            "kav-milky-way-tyrnyauz"
           ],
           "price": 6000,
           "cover": "kav-elbrus-twin"
@@ -4892,6 +4893,26 @@ window.SHOP_DATA = /*JSON-START*/
       "themes": [
         "mountains",
         "sky"
+      ],
+      "region": "kavkaz"
+    },
+    {
+      "id": "kav-milky-way-tyrnyauz",
+      "title": "Млечный путь над Тырныаузом",
+      "caption": "Тырныауз, Приэльбрусье",
+      "img": "img/shop/kav-milky-way-tyrnyauz.webp",
+      "thumb": "img/shop/thumb/kav-milky-way-tyrnyauz.webp",
+      "w": 7000,
+      "h": 10500,
+      "tags": [
+        "sky",
+        "mountains"
+      ],
+      "back": "img/shop/back/kav-milky-way-tyrnyauz.webp",
+      "backL": "img/shop/back/kav-milky-way-tyrnyauz-l.webp",
+      "themes": [
+        "sky",
+        "mountains"
       ],
       "region": "kavkaz"
     },
