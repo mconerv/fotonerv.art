@@ -109,7 +109,7 @@
   .brand .name b{color:var(--impulse);font-family:var(--accent);font-style:italic;font-weight:400}
   .brand .underline{width:96px;height:7px;display:block;color:var(--impulse)}
   .about-portrait{display:flex;flex-direction:column;align-items:center}
-  .avatar-lg{width:100%;max-width:340px;aspect-ratio:1561/1912;display:block;border-radius:14px;background:url(assets/portrait-neutral.webp) center/cover no-repeat;border:1px solid var(--line);margin-bottom:126px}
+  .avatar-lg{width:100%;max-width:340px;aspect-ratio:1561/1912;display:block;border-radius:14px;background:url(assets/portrait-neutral.webp) center/cover no-repeat;border:1px solid var(--line);margin-bottom:0}
   .eyebrow.pulse::before{content:none}
   .eyebrow.pulse svg{width:34px;height:12px;flex:none}
   .eyebrow.pulse path{fill:none;stroke:var(--impulse);stroke-width:1.6}
@@ -127,12 +127,9 @@
     cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;
   }
   .btn:hover{border-color:var(--impulse);color:var(--impulse)}
-  /* Aqua-глянец: светлая верхняя половина, перелом на 50%, подсвеченный низ */
-  .btn-solid{color:var(--on-accent);border-color:color-mix(in srgb,var(--impulse) 62%,#000);text-shadow:var(--on-accent-shadow);background:linear-gradient(color-mix(in srgb,var(--impulse) 48%,#fff) 0%,color-mix(in srgb,var(--impulse) 80%,#fff) 49%,var(--impulse) 50%,color-mix(in srgb,var(--impulse) 88%,#fff) 85%,color-mix(in srgb,var(--impulse) 62%,#fff) 100%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 3px rgba(0,0,0,.6),0 0 calc(var(--glow)*22px) color-mix(in srgb,var(--impulse) 55%,transparent)}
-  .btn-solid:hover{color:var(--on-accent);filter:brightness(1.07)}
-  .btn-solid:active{background:linear-gradient(var(--impulse-deep),var(--impulse) 50%,var(--impulse-deep) 51%,var(--impulse))}
-  .btn:not(.btn-solid){background:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.02) 50%,rgba(255,255,255,0) 51%,rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .btn-solid{color:var(--on-accent);background:var(--impulse);border-color:var(--impulse)}
+  .btn-solid:hover{color:var(--on-accent);background:color-mix(in srgb,var(--impulse) 86%,#fff);border-color:color-mix(in srgb,var(--impulse) 86%,#fff)}
+  .btn-solid:active{background:var(--impulse-deep);border-color:var(--impulse-deep)}
   .burger{display:none;flex-direction:column;gap:5px;background:none;border:0;cursor:pointer;padding:8px}
   .burger span{width:24px;height:2px;background:var(--fog);transition:.25s}
   .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
@@ -156,7 +153,7 @@
 
   /* ---------- hero: плёнка 35 мм (лента кадров, перфорация, маркировка края Kodak) ---------- */
   .hero-vis{position:relative;min-height:340px;display:flex;align-items:center;min-width:0}
-  .hv-film{width:100%;margin-bottom:60px;min-width:0;-webkit-box-reflect:below 3px linear-gradient(transparent 68%,rgba(255,255,255,.22))}
+  .hv-film{width:100%;min-width:0}
   /* масштаб 1 мм ≈ 6,94 px: плёнка 35 мм = 243 px, кадр 36×24 мм = 250×167, шаг кадра 38 мм = 264 px = 8 перфораций по 4,75 мм (33 px) */
   .film{position:relative;background:var(--film-bg);border-radius:4px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -204,7 +201,7 @@
     cursor:pointer;transition:.18s;
   }
   .chip:hover{color:var(--fog);border-color:var(--ash)}
-  .chip.active{color:var(--on-accent);border-color:color-mix(in srgb,var(--impulse) 62%,#000);text-shadow:var(--on-accent-shadow);background:linear-gradient(color-mix(in srgb,var(--impulse) 48%,#fff) 0%,color-mix(in srgb,var(--impulse) 80%,#fff) 49%,var(--impulse) 50%,color-mix(in srgb,var(--impulse) 88%,#fff) 85%,color-mix(in srgb,var(--impulse) 62%,#fff) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+  .chip.active{color:var(--on-accent);background:var(--impulse);border-color:var(--impulse)}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .tile{
     position:relative;border-radius:var(--r-card);overflow:hidden;
@@ -295,8 +292,6 @@
   .foot .brand .badge{width:38px;height:38px}
   .foot .brand .underline{width:84px}
 
-  /* отражение под фото, как в сетке iWeb (reflectionOffset:2) */
-  .wtile,.gtile,.avatar-lg{-webkit-box-reflect:below 2px linear-gradient(transparent 70%,rgba(255,255,255,.32))}
   /* preview wall (Все) */
   .wall{display:grid;grid-template-columns:repeat(6,1fr);gap:42px 12px;padding-bottom:42px}
   .wtile{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--carbon-2)}
@@ -404,7 +399,7 @@
     .hero-grid,.about,.contact{grid-template-columns:1fr}
     .hero-vis{order:-1;min-height:240px}
     .about-portrait{order:-1}
-    .avatar-lg{max-width:280px;margin-bottom:106px}
+    .avatar-lg{max-width:280px}
     .community{grid-template-columns:1fr}
     .prices{grid-template-columns:1fr;grid-template-rows:none}
     .story-film{--k:1}

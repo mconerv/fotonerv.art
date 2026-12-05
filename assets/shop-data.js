@@ -1832,7 +1832,7 @@ window.SHOP_DATA = /*JSON-START*/
         {
           "id": "aw-best",
           "title": "Лучшее с 35Awards",
-          "lead": "14 кадров: победитель «Стихийных бедствий» и ТОП‑5% конкурсов",
+          "lead": "кадры из ТОП‑5% конкурсов 35Awards",
           "cards": [
             "aw-87",
             "rain-valley",
