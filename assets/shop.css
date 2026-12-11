@@ -7,7 +7,7 @@
 /* шапка: корзина справа от меню, на мобильном — рядом с бургером */
 .shop .nav{justify-content:flex-start}
 .shop .menu{margin-left:auto}
-.cart-btn{margin-left:18px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--fog);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;transition:border-color .2s,color .2s}
+.cart-btn{margin-left:18px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--fog);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;transition:border-color .2s,color .2s}
 .cart-btn:hover{border-color:var(--impulse);color:var(--impulse)}
 .cart-btn svg{width:18px;height:18px}
 .cart-btn .count{min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-pill);background:var(--impulse);color:var(--on-accent);font-size:.78rem;font-weight:700;line-height:22px;text-align:center}
@@ -255,7 +255,7 @@ body.lock{overflow:hidden}
 .dopt.off .dopt-h{cursor:default}
 .dopt.off .dopt-t{font-weight:400}
 .dopt.off .dopt-p{font-family:var(--text);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ash)}
-.link-btn{align-self:flex-start;background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 14px;color:var(--fog);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.link-btn{align-self:flex-start;background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 14px;color:var(--fog);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
 .link-btn:hover{border-color:var(--impulse);color:var(--impulse)}
 .check{display:flex;gap:10px;align-items:flex-start;color:var(--ash);font-size:.86rem;cursor:pointer}
 .check input{flex:none;width:16px;height:16px;margin-top:3px;accent-color:var(--impulse)}
@@ -335,7 +335,7 @@ button.pcard-vis{border:0;padding:0;font:inherit;color:inherit;cursor:zoom-in;wi
 .sv-card img{display:block;width:100%;aspect-ratio:154/104;object-fit:cover;border:6px solid #f4efe6;border-radius:3px;box-shadow:0 10px 24px rgba(0,0,0,.45);background:#f4efe6}
 .sv-card.v img{aspect-ratio:104/154;width:68%;margin:0 auto}
 .sv-card figcaption{margin-top:9px;font-size:.88rem;line-height:1.35;text-align:center}
-.sv-card figcaption b{display:block;font-weight:500;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-card figcaption b{display:block;font-weight:400;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sv-card figcaption span{display:block;color:var(--ash);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sv-foot{position:sticky;bottom:-22px;display:flex;align-items:center;justify-content:flex-end;gap:18px;margin:22px -28px -22px;padding:16px 28px;background:var(--carbon);border-top:1px solid var(--line)}
 .sv-price{font-size:1.4rem}
@@ -400,14 +400,14 @@ body.noscroll{overflow:hidden}
 .hub-tiles.one{grid-template-columns:1fr;max-width:760px}
 /* оформление: состав заказа сверху */
 .co-sum{margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--carbon)}
-.co-sum summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--fog);list-style:none}
+.co-sum summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--fog);list-style:none}
 .co-sum summary::-webkit-details-marker{display:none}
 .co-sum summary::after{content:'▾';float:right;color:var(--ash)}
 .co-sum[open] summary::after{content:'▴'}
 .co-sum ul{list-style:none;margin:0;padding:0 14px 10px}
 .co-sum li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.86rem;color:var(--ash)}
 .co-sum-img{width:44px;height:44px;border-radius:6px;background:#222 center/cover no-repeat}
-.co-sum-t b{display:block;color:var(--fog);font-weight:500}
+.co-sum-t b{display:block;color:var(--fog);font-weight:400}
 .co-sum-p{white-space:nowrap;color:var(--fog)}
 /* корзина на телефоне: прокручивается вся панель, итог прилипает снизу и занимает меньше места */
 .cart-body{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

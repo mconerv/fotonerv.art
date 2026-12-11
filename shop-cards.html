@@ -123,7 +123,7 @@
   .menu a.btn-solid,.menu a.btn-solid:hover{color:var(--on-accent)}
   .menu a.btn-solid::after{display:none}
   .btn{
-    font-family:var(--text);font-weight:600;font-size:.92rem;
+    font-family:var(--text);font-weight:700;font-size:.92rem;
     padding:11px 22px;border-radius:var(--r-pill);
     border:1px solid var(--line);background:transparent;color:var(--fog);
     cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;
@@ -197,7 +197,7 @@
   /* ---------- portfolio ---------- */
   .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
   .chip{
-    font-family:var(--text);font-weight:600;font-size:.86rem;
+    font-family:var(--text);font-weight:700;font-size:.86rem;
     padding:8px 16px;border-radius:var(--r-pill);
     border:1px solid var(--line);background:transparent;color:var(--ash);
     cursor:pointer;transition:.18s;
@@ -238,7 +238,7 @@
   /* ---------- about ---------- */
   .about{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
   .about p{color:var(--ash);font-size:1.06rem;margin-bottom:18px}
-  .about p strong{color:var(--fog);font-weight:600}
+  .about p strong{color:var(--fog);font-weight:700}
 
   /* ---------- process ---------- */
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
@@ -264,7 +264,7 @@
   .ccard .tag{font-family:var(--text);font-weight:700;font-size:.84rem;color:var(--impulse);letter-spacing:.01em}
   .ccard h3{font-family:var(--display);font-weight:400;font-size:1.9rem;margin:10px 0 8px}
   .ccard p{color:var(--ash);font-size:.98rem;margin-bottom:20px}
-  .ccard .go{font-weight:600;color:var(--fog);display:inline-flex;align-items:center;gap:8px}
+  .ccard .go{font-weight:700;color:var(--fog);display:inline-flex;align-items:center;gap:8px}
   .ccard .go svg{transition:transform .2s}
   .ccard:hover .go svg{transform:translateX(4px)}
 
@@ -283,7 +283,7 @@
   .form-note{font-size:.88rem;margin-top:2px}
   .contact-aside .line-item{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
   .contact-aside .line-item span{color:var(--ash);font-family:var(--text);font-size:.92rem}
-  .contact-aside .line-item a{font-weight:600}
+  .contact-aside .line-item a{font-weight:700}
   .contact-aside .line-item a:hover{color:var(--impulse)}
 
   /* ---------- footer ---------- */
@@ -427,7 +427,7 @@
     }
     .menu.open{transform:none}
     .menu a{padding:15px 24px;width:100%;font-size:1.05rem}
-    .menu .btn{margin:10px 24px;justify-content:center}
+    .menu .btn{margin:10px 24px 18px;width:calc(100% - 48px);justify-content:center}
     .burger{display:flex}
   }
   @media(max-width:560px){
@@ -476,7 +476,6 @@
       <a href="index.html#work">Работы</a>
       <a href="stories.html">Истории</a>
       <a href="shop.html" aria-current="page">Магазин</a>
-      <a href="index.html#about">Обо мне</a>
       <a href="index.html#prices">Цены</a>
       <a href="index.html#contact" class="btn btn-solid">Связаться</a>
     </nav>
