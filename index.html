@@ -362,6 +362,10 @@
   .story-all{color:var(--ash);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ash) 45%,transparent);text-underline-offset:4px;transition:color .2s}
   .story-all:hover{color:var(--fog)}
 
+  /* ---------- «на выезде»: заметка у цен и формы, показывается по датам (скрипт в конце страницы) ---------- */
+  .away{position:relative;max-width:62ch;margin:0 0 30px;padding:14px 18px 14px 20px;border:1px solid var(--line);border-radius:var(--r-card);background:color-mix(in srgb,var(--carbon) 70%,transparent);color:var(--ash);font-size:.98rem;line-height:1.55}
+  .away::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:2px;background:var(--impulse)}
+  .away b{color:var(--fog);font-weight:700}
   /* ---------- prices ---------- */
   .prices{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;gap:0 72px}
   .pcol{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}  /* заголовок, пояснение, список, ссылка — на одной линии в обеих колонках */
@@ -624,6 +628,7 @@
         <h2>Цены</h2>
         <p>Итоговую сумму называю до съёмки и фиксирую в переписке.</p>
       </div>
+      <p class="away" data-away hidden><b>С 22 декабря я на выезде.</b> Съёмки в Петербурге — после возвращения. Заявки принимаю: отвечу в течение недели и предложу дату.</p>
       <div class="prices">
         <div class="pcol">
           <div class="phead"><h3>Портрет</h3><a class="pex" href="#work" data-genre="portrait">Смотреть портреты</a></div>
@@ -700,6 +705,7 @@
       <div>
         <span class="eyebrow">Контакт</span>
         <h2 style="font-family:var(--display);font-weight:400;font-size:clamp(2.3rem,5vw,3.8rem);margin:14px 0 22px;line-height:1">Обсудим съёмку</h2>
+        <p class="away" data-away hidden><b>С 22 декабря я на выезде.</b> Съёмки в Петербурге — после возвращения. Заявки принимаю: отвечу в течение недели и предложу дату.</p>
         <form class="form" id="form" method="post" action="#contact">
 <noscript><p style="color:var(--ash);margin:0 0 14px">Форма работает с включённым JavaScript. Можно написать и напрямую — в Telegram <a href="https://t.me/mconerv">@mconerv</a>.</p></noscript>
           <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
@@ -962,6 +968,18 @@ document.addEventListener('DOMContentLoaded',function(){
       });
   });
 });
+</script>
+
+<script>
+/* Заметка «на выезде»: видна с AWAY_FROM до AWAY_TO включительно (YYYY-MM-DD).
+   Когда узнаете дату возвращения — впишите её в AWAY_TO; null = показывать, пока не убрать вручную.
+   Проверить заранее: ?away=1 */
+(function(){
+  var AWAY_FROM='2026-12-22', AWAY_TO=null;
+  var d=new Date(), t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var on=/[?&]away=1/.test(location.search)||(t>=AWAY_FROM&&(!AWAY_TO||t<=AWAY_TO));
+  if(on)document.querySelectorAll('[data-away]').forEach(function(el){el.hidden=false;});
+})();
 </script>
 </body>
 </html>
