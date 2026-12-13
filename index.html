@@ -710,8 +710,10 @@
 <noscript><p style="color:var(--ash);margin:0 0 14px">Форма работает с включённым JavaScript. Можно написать и напрямую — в Telegram <a href="https://t.me/mconerv">@mconerv</a>.</p></noscript>
           <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
           <div class="field"><label for="nm">Имя</label><input id="nm" name="Имя" type="text" placeholder="Как к вам обращаться" required></div>
-          <div class="field"><label for="em">Email для ответа</label><input id="em" name="email" type="email" placeholder="вы@почта.ру" required></div>
-          <div class="field"><label for="tg">Telegram / телефон <span class="opt">необязательно</span></label><input id="tg" name="Telegram / телефон" type="text" placeholder="@username или +7…"></div>
+          <div class="field"><label for="ch">Где удобнее ответить</label>
+            <select id="ch" name="Канал" required><option>Telegram</option><option>WhatsApp</option><option>Звонок</option><option>Email</option></select>
+          </div>
+          <div class="field"><label for="ct">Контакт</label><input id="ct" name="Контакт" type="text" placeholder="@username или +7…" autocomplete="username" required></div>
           <div class="field"><label for="tp">Формат</label>
             <select id="tp" name="Формат"><option>Портрет</option><option>Репортаж / событие</option><option>Архитектура</option><option>Интерьеры</option><option>Пейзаж</option><option>Другое</option></select>
           </div>
@@ -945,6 +947,19 @@ document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('[data-fmt]').forEach(function(a){
     a.addEventListener('click',function(){var t=document.getElementById('tp');if(t)t.value=a.getAttribute('data-fmt');});
   });
+
+  // контакт: формат зависит от выбранного канала
+  (function(){
+    var ch=document.getElementById('ch'),ct=document.getElementById('ct');if(!ch||!ct)return;
+    var PH='\\+?[0-9\\s\\-()]{10,18}';
+    var R={'Telegram':{re:new RegExp('^(@?[A-Za-z0-9_]{5,32}|'+PH+')$'),ph:'@username или +7…',type:'text',ac:'username'},
+           'WhatsApp':{re:new RegExp('^'+PH+'$'),ph:'+7 900 000-00-00',type:'tel',ac:'tel'},
+           'Звонок':{re:new RegExp('^'+PH+'$'),ph:'+7 900 000-00-00',type:'tel',ac:'tel'},
+           'Email':{re:/^[^\s@]+@[^\s@]+\.[a-zа-яё]{2,}$/i,ph:'name@mail.ru',type:'email',ac:'email'}};
+    function check(){var r=R[ch.value],v=ct.value.trim();ct.setCustomValidity(!v||r.re.test(v)?'':'Проверьте формат: '+r.ph);}
+    function apply(){var r=R[ch.value];ct.type=r.type;ct.placeholder=r.ph;ct.autocomplete=r.ac;check();}
+    ch.addEventListener('change',apply);ct.addEventListener('input',check);apply();
+  })();
 
   // form → FormHook
   document.getElementById('form').addEventListener('submit',function(e){
