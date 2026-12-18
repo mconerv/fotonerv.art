@@ -628,7 +628,7 @@
         <h2>Цены</h2>
         <p>Итоговую сумму называю до съёмки и фиксирую в переписке.</p>
       </div>
-      <p class="away" data-away hidden><b>С 22 декабря я на выезде.</b> Съёмки в Петербурге — после возвращения. Заявки принимаю: отвечу в течение недели и предложу дату.</p>
+      <p class="away" data-away hidden><b>С 22 декабря я на выезде, без интернета.</b> Съёмки в Петербурге — после возвращения. Заявку можно оставить: отвечу, когда вернусь, и предложу дату.</p>
       <div class="prices">
         <div class="pcol">
           <div class="phead"><h3>Портрет</h3><a class="pex" href="#work" data-genre="portrait">Смотреть портреты</a></div>
@@ -705,7 +705,7 @@
       <div>
         <span class="eyebrow">Контакт</span>
         <h2 style="font-family:var(--display);font-weight:400;font-size:clamp(2.3rem,5vw,3.8rem);margin:14px 0 22px;line-height:1">Обсудим съёмку</h2>
-        <p class="away" data-away hidden><b>С 22 декабря я на выезде.</b> Съёмки в Петербурге — после возвращения. Заявки принимаю: отвечу в течение недели и предложу дату.</p>
+        <p class="away" data-away hidden><b>С 22 декабря я на выезде, без интернета.</b> Съёмки в Петербурге — после возвращения. Заявку можно оставить: отвечу, когда вернусь, и предложу дату.</p>
         <form class="form" id="form" method="post" action="#contact">
 <noscript><p style="color:var(--ash);margin:0 0 14px">Форма работает с включённым JavaScript. Можно написать и напрямую — в Telegram <a href="https://t.me/mconerv">@mconerv</a>.</p></noscript>
           <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
@@ -975,7 +975,7 @@ document.addEventListener('DOMContentLoaded',function(){
         if(!j.id) throw new Error(j.message||'error');
         form.reset();
         b.textContent='Заявка отправлена ✓';b.style.background='var(--line)';b.style.backgroundImage='none';b.style.color='var(--fog)';b.style.borderColor='var(--line)';b.style.boxShadow='none';
-        if(note){note.hidden=false;note.style.color='var(--ash)';note.textContent='Спасибо! Отвечу на указанный контакт.';}
+        if(note){note.hidden=false;note.style.color='var(--ash)';note.textContent=document.querySelector('[data-away]:not([hidden])')?'Спасибо! Отвечу на указанный контакт, когда вернусь.':'Спасибо! Отвечу на указанный контакт.';}
       })
       .catch(function(){
         b.disabled=false;b.textContent=orig;
