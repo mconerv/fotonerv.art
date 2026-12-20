@@ -524,15 +524,18 @@
       <div class="pause-cap"><span class="eyebrow">Портрет</span><p id="pauseT"></p></div>
     </div>
   </section>
-<script src="assets/hero-pool.js?v=20261205d"></script>
+<script src="assets/hero-pool.js?v=20261221"></script>
 <script>
 /* Кадры первого экрана и паузы меняются раз в неделю (с понедельника): в течение недели страница одна и та же,
    а кто заходит редко — видит новое. Подборка — папки Wall/Wall1 и Wall/Wall2, список собирает shop-api/make-hero-pool.py
-   в assets/hero-pool.js. Посмотреть любую неделю: ?wk=0,1,2… */
+   в assets/hero-pool.js. Посмотреть любую неделю: ?wk=0,1,2…, любой день: ?day=ГГГГ-ММ-ДД */
 (function(){
   var wk=Math.floor((Date.now()/864e5+3)/7),q=/[?&]wk=(\d+)/.exec(location.search);if(q)wk=+q[1];
   var $=function(i){return document.getElementById(i)},at=function(a){return a&&a.length?a[wk%a.length]:null};
   var h=at(window.HERO_POOL),p=at(window.PAUSE_POOL);
+  /* праздники: на даты из HERO_DATED (папки Wall/Даты/<с>_<по>) — свои кадры; проверить заранее: ?day=2026-12-30 */
+  var dt=new Date(),t=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2),qd=/[?&]day=(\d{4}-\d\d-\d\d)/.exec(location.search);if(qd)t=qd[1];
+  (window.HERO_DATED||[]).forEach(function(d){if(t>=d.f&&t<=d.t){if(d.h)h=d.h;if(d.p)p=d.p;}});
   if(h){var hi=$('heroImg');hi.alt=h.a;hi.srcset=h.s+' 600w, '+h.i+' 1800w';hi.src=h.i;$('heroCap').textContent=h.c;if(h.u){var hb=$('heroBuy');hb.href=h.u;hb.textContent=h.l+' →';hb.setAttribute('aria-label',h.l+': '+h.a);hb.hidden=false;}$('heroBg').style.backgroundImage='url('+h.s+')';}
   if(p){var pi=$('pauseImg');pi.alt=p.a;pi.width=p.w;pi.height=p.h;pi.srcset=p.s+' 720w, '+p.i+' 1800w';pi.src=p.i;$('pauseT').textContent=p.c||'';$('pauseBg').style.backgroundImage='url('+p.s+')';
     if(p.w>p.h*1.05)pi.closest('.pause').classList.add('pause-h');}
