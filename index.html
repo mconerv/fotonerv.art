@@ -47,7 +47,7 @@
     --on-accent-shadow:0 1px 0 rgba(255,255,255,.35);
     --film-bg:#100A06;      /* лента плёнки */
     --film-hole:rgba(234,228,214,.78);
-    --err:#FF8A65;
+    --err:#FF6B5E;
     --display:'Oranienbaum',serif;
     --accent:'Old Standard TT',serif;   /* логотипный курсив: только «нерв» и «Nerv» */
     --text:'Arsenal',sans-serif;
@@ -284,14 +284,26 @@
   .form{display:flex;flex-direction:column;gap:14px}
   .field label{font-family:var(--text);font-weight:700;font-size:.84rem;letter-spacing:.01em;color:var(--ash);display:block;margin-bottom:7px}
   .field input,.field textarea,.field select{
-    width:100%;background:var(--carbon);border:1px solid var(--line);border-radius:10px;
+    width:100%;background:var(--carbon);border:1px solid var(--rule);border-radius:10px;
     color:var(--fog);font-family:var(--text);font-size:1rem;padding:13px 15px;transition:border-color .2s;
   }
+  .field input::placeholder,.field textarea::placeholder{color:var(--ash);opacity:1}
   .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--impulse);box-shadow:0 0 0 3px color-mix(in srgb,var(--impulse) 45%,transparent)}
   .field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible{outline:2px solid var(--impulse);outline-offset:2px}
   .field textarea{resize:vertical;min-height:110px}
   .field .opt{font-family:var(--text);font-weight:400;font-size:.78rem;letter-spacing:0;text-transform:none;color:var(--ash);margin-left:6px}
   .form-note{font-size:.88rem;margin-top:2px}
+  /* ошибки формы: красный тон + значок + рамка поля */
+  :root{--err-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4.5M12 16h.01'/%3E%3C/svg%3E")}
+  .field [aria-invalid="true"],.field [aria-invalid="true"]:focus{border-color:var(--err)}
+  .field [aria-invalid="true"]:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 40%,transparent)}
+  .field [aria-invalid="true"]:focus-visible{outline-color:var(--err)}
+  .field input[type="checkbox"][aria-invalid="true"]{outline:2px solid var(--err);outline-offset:2px}
+  .field-err,.form-note.err{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;line-height:1.4}
+  .field-err[hidden],.form-note[hidden]{display:none}
+  .field-err{margin-top:7px;color:var(--err)}
+  .form-note.err{padding:12px 14px;border:1px solid var(--err);border-radius:10px;background:var(--carbon);color:var(--fog)}
+  .field-err::before,.form-note.err::before{content:"";flex:none;width:1.2em;height:1.2em;margin-top:.12em;background:var(--err);-webkit-mask:var(--err-ico) center/contain no-repeat;mask:var(--err-ico) center/contain no-repeat}
   .contact-aside .line-item{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
   .contact-aside .line-item span{color:var(--ash);font-family:var(--text);font-size:.92rem}
   .contact-aside .line-item a{font-weight:700}
@@ -728,7 +740,7 @@
             </label>
           </div>
           <button class="btn btn-solid" type="submit" style="align-self:flex-start">Отправить заявку</button>
-          <p class="form-note" id="formNote" hidden></p>
+          <p class="form-note" id="formNote" role="status" hidden></p>
         </form>
       </div>
       <div class="contact-aside">
@@ -964,9 +976,45 @@ document.addEventListener('DOMContentLoaded',function(){
     ch.addEventListener('change',apply);ct.addEventListener('input',check);apply();
   })();
 
+  // ошибки под полями; без JS остаётся встроенная проверка браузера
+  var checkForm=(function(){
+    var form=document.getElementById('form');form.noValidate=true;
+    var EMPTY={nm:'Напишите, как к вам обращаться',ct:'Укажите, куда ответить',pd:'Без согласия заявку отправить нельзя'};
+    var items=Object.keys(EMPTY).map(function(id){
+      var el=document.getElementById(id),p=document.createElement('p');
+      p.className='field-err';p.id=id+'-err';p.hidden=true;
+      el.closest('.field').appendChild(p);
+      return {el:el,p:p,id:id};
+    });
+    function text(f){
+      var el=f.el;
+      if(el.type==='checkbox')return el.checked?'':EMPTY[f.id];
+      if(!el.value.trim())return EMPTY[f.id];
+      return el.validity.valid?'':(el.validity.customError?el.validationMessage:'Проверьте формат: '+el.placeholder);
+    }
+    function show(f){
+      var t=text(f);f.p.textContent=t;f.p.hidden=!t;
+      if(t){f.el.setAttribute('aria-invalid','true');f.el.setAttribute('aria-describedby',f.p.id);}
+      else{f.el.removeAttribute('aria-invalid');f.el.removeAttribute('aria-describedby');}
+      return !t;
+    }
+    function again(f){if(!f.p.hidden)show(f);}
+    items.forEach(function(f){
+      f.el.addEventListener('input',function(){again(f);});
+      f.el.addEventListener('change',function(){again(f);});
+    });
+    document.getElementById('ch').addEventListener('change',function(){again(items[1]);});
+    return function(){
+      var bad=items.filter(function(f){return !show(f);});
+      if(bad.length)bad[0].el.focus();
+      return !bad.length;
+    };
+  })();
+
   // form → FormHook
   document.getElementById('form').addEventListener('submit',function(e){
     e.preventDefault();
+    if(!checkForm())return;
     var form=this, b=form.querySelector('button[type=submit]'), note=document.getElementById('formNote'), orig=b.textContent;
     if(form.querySelector('[name=botcheck]').checked){form.reset();return;} // honeypot
     b.disabled=true; b.textContent='Отправляем…'; if(note)note.hidden=true;
@@ -978,11 +1026,11 @@ document.addEventListener('DOMContentLoaded',function(){
         if(!j.id) throw new Error(j.message||'error');
         form.reset();
         b.textContent='Заявка отправлена ✓';b.style.background='var(--line)';b.style.backgroundImage='none';b.style.color='var(--fog)';b.style.borderColor='var(--line)';b.style.boxShadow='none';
-        if(note){note.hidden=false;note.style.color='var(--ash)';note.textContent=document.querySelector('[data-away]:not([hidden])')?'Спасибо! Отвечу на указанный контакт, когда вернусь.':'Спасибо! Отвечу на указанный контакт.';}
+        if(note){note.hidden=false;note.classList.remove('err');note.style.color='var(--ash)';note.textContent=document.querySelector('[data-away]:not([hidden])')?'Спасибо! Отвечу на указанный контакт, когда вернусь.':'Спасибо! Отвечу на указанный контакт.';}
       })
       .catch(function(){
         b.disabled=false;b.textContent=orig;
-        if(note){note.hidden=false;note.style.color='var(--err)';note.textContent='Не удалось отправить. Попробуйте ещё раз или напишите в Telegram @mconerv.';}
+        if(note){note.hidden=false;note.classList.add('err');note.style.color='';note.textContent='Не удалось отправить. Попробуйте ещё раз или напишите в Telegram @mconerv.';}
       });
   });
 });
