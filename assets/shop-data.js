@@ -2199,6 +2199,18 @@ window.SHOP_DATA = /*JSON-START*/
           "Алтай"
         ]
       ]
+    },
+    "cert": {
+      "_note": "Подарочные сертификаты. kind: sum — на сумму, session — на съёмку. Приходят ссылкой в письме после оплаты, посылки не нужны. years — срок действия от даты оплаты. img — картинка-образец.",
+      "hidden": false,
+      "title": "Подарочный сертификат",
+      "years": 1,
+      "items": [
+        { "id": "sum-3000", "kind": "sum", "price": 3000, "title": "на сумму 3 000 ₽", "img": "img/cert/3000.webp" },
+        { "id": "sum-5000", "kind": "sum", "price": 5000, "title": "на сумму 5 000 ₽", "img": "img/cert/5000.webp" },
+        { "id": "sum-10000", "kind": "sum", "price": 10000, "title": "на сумму 10 000 ₽", "img": "img/cert/10000.webp" },
+        { "id": "family", "kind": "session", "price": 5000, "title": "на семейную фотосессию", "lead": "1 час, 15 фото в ретуши", "img": "img/cert/family.webp" }
+      ]
     }
   },
   "works": [

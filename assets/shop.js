@@ -375,6 +375,27 @@
     $('#hubCardsN').textContent = k + ' ' + plural(k, 'открытка', 'открытки', 'открыток') + (ns ? ' · ' + ns + ' ' + plural(ns, 'набор', 'набора', 'наборов') : '');
     $('#hubCardsFrom').textContent = 'от ' + rubText(pc.price);
   }
+  // подарочный сертификат: плитка в магазине и страница выбора
+  function renderCert() {
+    var p = product('cert'), tile = $('#hubCert'), seg = $('#certSeg');
+    if (!p) { if (tile) tile.hidden = true; return; }
+    if (tile) $('#hubCertFrom').textContent = 'от ' + rubText(Math.min.apply(null, p.items.map(function (x) { return x.price; })));
+    if (!seg) return;
+    var cur = C.byId(p.items, decodeURIComponent((location.hash || '').slice(1))) || C.byId(p.items, 'sum-5000') || p.items[0];
+    function show() {
+      $$('button', seg).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === cur.id); });
+      $('#certImg').src = cur.img; $('#certImg').alt = 'Образец: ' + p.title.toLowerCase() + ' FotoNerv ' + cur.title;
+      $('#certPrice').innerHTML = rub(cur.price);
+      $$('[data-cert-kind]').forEach(function (el) { el.hidden = el.getAttribute('data-cert-kind') !== cur.kind; });
+    }
+    seg.innerHTML = p.items.map(function (x) {
+      return '<button type="button" data-id="' + esc(x.id) + '"' + (x.kind === 'sum' ? '' : ' class="wide"') + '>' +
+        (x.kind === 'sum' ? rubText(x.price) + '<small>на сумму</small>' : 'Семейная фотосессия<small>' + esc(x.lead || '') + '</small>') + '</button>';
+    }).join('');
+    seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cur = C.byId(p.items, b.getAttribute('data-id')); show(); } });
+    $('#certAdd').addEventListener('click', function () { addItem({ product: 'cert', work: cur.id, qty: 1 }); toast('Сертификат в корзине', 'Открыть', openCart); });
+    show();
+  }
   function renderHero() {
     var w = D.works.filter(function (x) { return x.award; })[0] || D.works[0];
     if (!w) return;
@@ -660,7 +681,10 @@
   var cartEl = $('#cart'), step = 'cart';
   var co = { name: '', phone: '', email: '', method: '', comment: '', offer: false, pd: false,
     cdek: null, pochta: { index: '', address: '', pvz: '', price: null, min: null, max: null, err: '', busy: false },
-    pickup: { price: 0 }, busy: false, err: '' };
+    pickup: { price: 0 }, busy: false, err: '',
+    cert: { n: '', code: '', balance: null, err: '', busy: false, open: false } };
+  // пришли со страницы сертификата кнопкой «Потратить в магазине»
+  (function () { var c = store.get('fotonerv-cert', null); if (c && c.n && c.code) { co.cert.n = String(c.n); co.cert.code = String(c.code); co.cert.open = true; } })();
   var pochtaSeq = 0, cdekSeq = 0;
 
   // состав корзины изменился — стоимость доставки нужно пересчитать
@@ -670,6 +694,7 @@
     if (step === 'checkout') refreshQuotes();
   }
   function refreshQuotes() {
+    if (q().digital) return;
     var m = method(co.method);
     if (!m || mOff(m)) return;
     if (co.cdek && co.cdek.price == null) confirmCdek();
@@ -688,6 +713,7 @@
     return '';
   }
   function deliveryPrice() {
+    if (q().digital) return 0;
     var m = method(co.method);
     if (!m || mOff(m)) return null;
     if (co.method === 'pickup') return (method('pickup') || {}).price || 0;
@@ -695,6 +721,31 @@
     if (co.method === 'pochta') return co.pochta.price;
     return null;
   }
+  // Сколько спишется с сертификата: всё, кроме самих сертификатов в корзине
+  function certSum(qq, dp) {
+    if (co.cert.balance == null || dp == null || qq.digital) return 0;
+    var own = qq.lines.reduce(function (a, l) { return a + (l.ok && l.kind === 'cert' ? l.sum : 0); }, 0);
+    return Math.min(co.cert.balance, qq.goods + dp - own);
+  }
+  function certHTML(qq) {
+    if (qq.digital || !product('cert')) return '';
+    var c = co.cert;
+    if (c.balance != null) return '<div class="co-msg co-cert-ok">Сертификат ' + esc(c.n) + ' применён, на нём ' + rubText(c.balance) + '. <button type="button" id="certDrop">Убрать</button></div>';
+    return '<details class="co-cert"' + (c.open ? ' open' : '') + '><summary>Оплатить подарочным сертификатом</summary>' +
+      '<div class="row2"><div class="field"><label for="certN">Номер</label><input id="certN" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(c.n) + '" placeholder="FN-943035209"></div>' +
+      '<div class="field"><label for="certC">Код</label><input id="certC" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(c.code) + '" placeholder="ABCD-2345"></div></div>' +
+      '<button type="button" class="btn" id="certApply"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? 'Проверяем…' : 'Применить') + '</button>' +
+      (c.err ? '<div class="co-msg err" role="alert">' + esc(c.err) + '</div>' : '') + '</details>';
+  }
+  function applyCert() {
+    var c = co.cert; c.open = true;
+    if (!c.n.trim() || !c.code.trim()) { c.err = 'Введите номер и код с сертификата'; renderCart(); return; }
+    c.busy = true; c.err = ''; renderCart();
+    apiCall('certcheck', { n: c.n, code: c.code }).then(function (r) {
+      if (r.ok) { c.n = r.n; c.balance = r.balance; } else c.err = r.message || 'Не удалось проверить сертификат';
+    }, function () { c.err = 'Нет связи. Попробуйте ещё раз'; }).then(function () { c.busy = false; renderCart(); });
+  }
+  function dropCert(err) { co.cert.balance = null; co.cert.err = err || ''; co.cert.open = !!err; try { localStorage.removeItem('fotonerv-cert'); } catch (e) { /* */ } }
   function renderCart() {
     var body = $('#cartBody'), foot = $('#cartFoot'), qq = q();
     // Корзина могла измениться после выбора способа — крупный холст отменяет Почту
@@ -703,7 +754,7 @@
     $('#cartTitle').textContent = step === 'checkout' ? 'Оформление' : 'Корзина';
     if (!cart.length) {
       step = 'cart';
-      body.innerHTML = '<div class="cart-empty"><p>В корзине пока пусто.</p><a class="btn" href="#works" data-close-cart>Перейти к каталогу</a></div>';
+      body.innerHTML = '<div class="cart-empty"><p>В корзине пока пусто.</p><a class="btn" href="' + ($('#works') ? '#works' : 'shop.html') + '" data-close-cart>Перейти к каталогу</a></div>';
       foot.innerHTML = ''; foot.hidden = true; return;
     }
     foot.hidden = false;
@@ -718,7 +769,7 @@
       }).join('');
       foot.innerHTML = discountRows(qq) + '<div class="sum-row total"><span>Товары</span><b>' + rub(qq.goods) + '</b></div>' +
         '<button type="button" class="btn btn-solid" id="toCheckout">Оформить заказ</button>' +
-        '<p class="foot-note">Доставку и итог посчитаем на следующем шаге.</p>';
+        '<p class="foot-note">' + (qq.digital ? 'Сертификат придёт на email сразу после оплаты.' : 'Доставку и итог посчитаем на следующем шаге.') + '</p>';
       return;
     }
     renderCheckout(qq);
@@ -762,7 +813,8 @@
   function valid(qq) {
     var dp = deliveryPrice();
     var ok = qq.ok && co.name.trim().length > 1 && /^[+\d][\d\s()\-]{9,}$/.test(co.phone.trim()) && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(co.email.trim()) &&
-      co.method && dp != null && co.offer && co.pd && !co.busy;
+      (qq.digital || co.method) && dp != null && co.offer && co.pd && !co.busy;
+    if (qq.digital) return !!ok;
     if (co.method === 'pochta') ok = ok && co.pochta.address.trim().length > 4;
     if (co.method === 'cdek') ok = ok && !!co.cdek && !co.cdek.err;
     return !!ok;
@@ -773,18 +825,22 @@
     var demo = !API ? '<div class="co-msg demo"><b>Онлайн-оплата подключается.</b> Пока заказ можно оформить в Telegram — <a href="https://t.me/' + esc(D.seller.telegram) +
       '" target="_blank" rel="noopener">@' + esc(D.seller.telegram) + '</a>. <button type="button" id="copyOrder">Скопировать состав заказа</button></div>' : '';
     var nItems = qq.lines.reduce(function (a, l) { return a + (l.ok ? l.qty : 0); }, 0);
+    var hasCert = qq.lines.some(function (l) { return l.ok && l.kind === 'cert'; });
     var summary = '<details class="co-sum"><summary>Состав заказа · ' + nItems + ' ' + plural(nItems, 'позиция', 'позиции', 'позиций') + ' · ' + rubText(qq.goods) + '</summary><ul>' +
       qq.lines.filter(function (l) { return l.ok; }).map(function (l) {
         return '<li><span class="co-sum-img" style="background-image:url(\'' + esc(l.img) + '\')"></span><span class="co-sum-t"><b>' + esc(l.kind === 'print' ? '«' + l.workTitle + '»' : l.detail) + '</b>' +
           esc(l.kind === 'print' ? l.title + ', ' + l.detail : l.title) + (l.qty > 1 ? ' · ' + l.qty + ' шт.' : '') + '</span><span class="co-sum-p">' + rubText(l.sum) + '</span></li>';
       }).join('') + '</ul></details>';
     body.innerHTML = '<form class="co" id="coForm" novalidate>' + summary + demo +
-      '<fieldset><legend>Получатель</legend>' +
+      '<fieldset><legend>' + (qq.digital ? 'Покупатель' : 'Получатель') + '</legend>' +
       '<div class="field"><label for="coName">Фамилия, имя, отчество</label><input id="coName" autocomplete="name" value="' + esc(co.name) + '" required></div>' +
       '<div class="row2"><div class="field"><label for="coPhone">Телефон</label><input id="coPhone" type="tel" autocomplete="tel" value="' + esc(co.phone) + '" placeholder="+7 …" required></div>' +
-      '<div class="field"><label for="coEmail">Email для чека</label><input id="coEmail" type="email" autocomplete="email" value="' + esc(co.email) + '" placeholder="вы@почта.ру" required></div></div>' +
+      '<div class="field"><label for="coEmail">' + (hasCert ? 'Email для сертификата и чека' : 'Email для чека') + '</label><input id="coEmail" type="email" autocomplete="email" value="' + esc(co.email) + '" placeholder="вы@почта.ру" required></div></div>' +
       '</fieldset>' +
-      '<fieldset><legend>Доставка</legend><div class="deliv">' + D.delivery.methods.filter(function (m) { return m.enabled; }).map(mOpt).join('') + '</div></fieldset>' +
+      (qq.digital ? '<p class="co-msg">Сертификат придёт на email сразу после оплаты. Имя получателя впишете сами, когда откроете его по ссылке из письма.</p>' :
+      (hasCert ? '<p class="co-msg">Сертификат придёт на email сразу после оплаты. Доставка нужна для остальных товаров.</p>' : '') +
+      '<fieldset><legend>Доставка</legend><div class="deliv">' + D.delivery.methods.filter(function (m) { return m.enabled; }).map(mOpt).join('') + '</div></fieldset>') +
+      certHTML(qq) +
       '<div class="field"><label for="coComment">Комментарий <span class="opt">необязательно</span></label><textarea id="coComment" placeholder="Пожелания по упаковке, удобное время связи">' + esc(co.comment) + '</textarea></div>' +
       '<div style="display:grid;gap:10px">' +
       '<label class="check"><input type="checkbox" id="coOffer"' + (co.offer ? ' checked' : '') + '><span>Принимаю условия <a href="' + esc(lg.offer) + '" target="_blank" rel="noopener">договора-оферты</a></span></label>' +
@@ -805,14 +861,15 @@
   }
   function renderCheckoutFoot(qq) {
     var foot = $('#cartFoot'), dp = deliveryPrice();
-    var total = qq.goods + (dp || 0);
+    var cs = certSum(qq, dp), total = qq.goods + (dp || 0) - cs;
     foot.innerHTML = discountRows(qq) + '<div class="sum-row"><span>Товары</span><b>' + rub(qq.goods) + '</b></div>' +
-      '<div class="sum-row"><span>Доставка' + deliveryBreak() + '</span><b>' +
-      (dp == null ? '—' : dp === 0 ? 'бесплатно' : rub(dp)) + '</b></div>' +
-      '<div class="sum-row total"><span>Итого</span><b>' + (dp == null ? '—' : rub(total)) + '</b></div>' +
+      (qq.digital ? '' : '<div class="sum-row"><span>Доставка' + deliveryBreak() + '</span><b>' +
+      (dp == null ? '—' : dp === 0 ? 'бесплатно' : rub(dp)) + '</b></div>') +
+      (cs ? '<div class="sum-row"><span>Сертификат</span><b>−' + rub(cs) + '</b></div>' : '') +
+      '<div class="sum-row total"><span>' + (cs ? 'К оплате' : 'Итого') + '</span><b>' + (dp == null ? '—' : rub(total)) + '</b></div>' +
       '<button type="button" class="btn btn-solid" id="payBtn"' + (valid(qq) && API ? '' : ' disabled') + '>' +
-      (co.busy ? 'Создаём заказ…' : !API ? 'Онлайн-оплата скоро' : dp == null ? 'Выберите доставку' : 'Перейти к оплате · ' + rubText(total)) + '</button>' +
-      '<p class="foot-note">Оплата на защищённой странице Robokassa: карта, СБП, SberPay, T-Pay. Чек «Мой налог» придёт на email.</p>';
+      (co.busy ? 'Создаём заказ…' : !API ? 'Онлайн-оплата скоро' : dp == null ? 'Выберите доставку' : cs && !total ? 'Оформить заказ' : 'Перейти к оплате · ' + rubText(total)) + '</button>' +
+      '<p class="foot-note">' + (cs && !total ? 'Сертификат покрывает весь заказ, доплачивать не нужно.' : 'Оплата на защищённой странице Robokassa: карта, СБП, SberPay, T-Pay. Чек «Мой налог» придёт на email.') + '</p>';
   }
   // скидка «любые 5 открыток» и подсказка, сколько добавить до следующей пятёрки
   function discountRows(qq) {
@@ -844,6 +901,8 @@
       if (e.target.id === 'cdekPick') { e.preventDefault(); openCdek(); return; }
       if (e.target.id === 'pochtaPick') { e.preventDefault(); openPochta(); return; }
       if (e.target.id === 'payBtn') { pay(); return; }
+      if (e.target.id === 'certApply') { applyCert(); return; }
+      if (e.target.id === 'certDrop') { co.cert.n = co.cert.code = ''; dropCert(); renderCart(); return; }
       if (e.target.id === 'copyOrder') { copyOrder(); return; }
     });
     cartEl.addEventListener('input', function (e) {
@@ -852,6 +911,8 @@
       else if (t.id === 'coPhone') co.phone = t.value;
       else if (t.id === 'coEmail') co.email = t.value;
       else if (t.id === 'coComment') co.comment = t.value;
+      else if (t.id === 'certN') co.cert.n = t.value;
+      else if (t.id === 'certC') co.cert.code = t.value;
       else if (t.id === 'coAddr') co.pochta.address = t.value;
       else if (t.id === 'coIndex') {
         t.value = t.value.replace(/\D/g, '').slice(0, 6); co.pochta.index = t.value; co.pochta.price = null; co.pochta.err = '';
@@ -1125,11 +1186,13 @@
 
   /* ---------- заказ и оплата ---------- */
   function deliveryPayload() {
+    if (q().digital) return { method: 'email' };
     if (co.method === 'cdek') return { method: 'cdek', tariff_code: co.cdek.tariff_code, city_code: co.cdek.office.city_code, office_code: co.cdek.office.code };
     if (co.method === 'pochta') return { method: 'pochta', index: co.pochta.index };
     return { method: 'pickup' };
   }
   function deliveryText() {
+    if (q().digital) return 'На email';
     var m = method(co.method) || {};
     if (co.method === 'cdek') return 'СДЭК, ' + co.cdek.tariff_name + ' — ПВЗ ' + co.cdek.office.code + ', ' + co.cdek.office.address;
     if (co.method === 'pochta') return 'Почта России — ' + co.pochta.index + ', ' + co.pochta.address;
@@ -1153,6 +1216,7 @@
       'Номер заказа': String(res.invId),
       'Сумма к оплате': rubText(res.outSum),
       'Товары': orderLines(qq),
+      'Сертификат': res.certSum ? co.cert.n + ' — ' + rubText(res.certSum) : '—',
       'Доставка': deliveryText() + ' — ' + (res.delivery.price ? rubText(res.delivery.price) : 'бесплатно'),
       'Получатель': co.name.trim(), 'Телефон': co.phone.trim(), 'email': co.email.trim(),
       'Комментарий': co.comment.trim() || '—',
@@ -1177,14 +1241,22 @@
     var qq = q(); if (!valid(qq) || !API) return;
     co.busy = true; co.err = ''; refreshFoot();
     var payload = { items: cart, delivery: deliveryPayload(), email: co.email.trim() };
+    if (co.cert.balance != null && !qq.digital) payload.cert = { n: co.cert.n, code: co.cert.code };
     apiCall('order', payload).then(function (res) {
+      if (!res.ok && res.error === 'bad_cert') dropCert(res.message);
       if (!res.ok) throw new Error(res.message || 'Не удалось создать заказ');
       return sendFormhook(res, qq).then(function () { return res; }, function () {
         throw new Error('Не удалось сохранить данные заказа. Попробуйте ещё раз или напишите в Telegram @' + D.seller.telegram + '.');
       });
     }).then(function (res) {
-      try { window.sessionStorage.setItem('fotonerv-last-order', JSON.stringify({ invId: res.invId, sum: res.outSum })); } catch (e) { /* */ }
-      goPay(res.payment);
+      try { window.sessionStorage.setItem('fotonerv-last-order', JSON.stringify({ invId: res.invId, sum: res.outSum, cert: qq.digital ? 'only' : qq.lines.some(function (l) { return l.kind === 'cert'; }) ? 'mix' : '', free: !!res.free })); } catch (e) { /* */ }
+      if (!res.free) { dropCert(); goPay(res.payment); return; }
+      // повтор безопасен: сервер не спишет дважды за один заказ
+      var once = function () { return apiCall('certpay', res.free); };
+      return once().catch(once).then(function (r) {
+        if (!r.ok) { dropCert(r.message); throw new Error(r.message || 'Не удалось списать сумму с сертификата'); }
+        dropCert(); location.href = 'pay-success.html?InvId=' + encodeURIComponent(res.invId);
+      });
     }).catch(function (e) {
       co.busy = false; co.err = e.message || 'Ошибка оформления'; renderCart();
     });
@@ -1194,6 +1266,7 @@
   renderSections();
   renderSeller();
   renderHero();
+  renderCert();
   badge();
   var h = decodeURIComponent((location.hash || '').slice(1));
   var page = document.body.getAttribute('data-shop-page') || 'wall';

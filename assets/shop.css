@@ -457,3 +457,24 @@ body.noscroll{overflow:hidden}
 /* 35Awards: плашка и строка у открыток с ТОП-10% */
 .aw-chip{display:inline-flex;align-items:center;margin-left:10px;padding:3px 9px;border:1px solid rgba(232,160,74,.55);border-radius:999px;font:600 12px/1.2 var(--sans,system-ui);color:#f0b56a;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
 .aw-line{margin:6px 0 0;font-size:13px;line-height:1.35;color:#c9a979}
+
+/* подарочный сертификат */
+.hub-wide{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin-top:12px}
+.cert-vis{aspect-ratio:1000/707;background:var(--graphite)}
+.cert-vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hub-w{display:block}
+.cert{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;align-items:start;margin-top:36px}
+.cert-pic{border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.cert-pic img{display:block;width:100%;height:auto}
+.cert-info{display:flex;flex-direction:column;gap:22px;min-width:0}
+.cert-info .seg{display:grid;grid-template-columns:repeat(3,1fr)}
+.cert-info .seg .wide{grid-column:1/-1}
+.cert-away{padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ash)}
+@media (max-width:900px){.cert{grid-template-columns:1fr;gap:26px}}
+@media (max-width:760px){.hub-wide{grid-template-columns:1fr;gap:0;margin-top:0}}
+.co-cert{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.co-cert summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:700;color:var(--fog)}
+.co-cert[open]{padding-bottom:14px}
+.co-cert .btn{margin-top:12px}
+.co-cert .co-msg{margin-top:12px}
+.co-cert-ok button{background:none;border:0;padding:0;color:var(--impulse);font:inherit;font-weight:700;cursor:pointer}

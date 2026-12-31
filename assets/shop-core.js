@@ -72,7 +72,8 @@
 
   /* Строка корзины → проверенная позиция с ценой из данных.
      it = { product: 'canvas'|'foam', work, size, option, qty }
-       или { product: 'postcard', work: <id открытки>|'set', qty } */
+       или { product: 'postcard', work: <id открытки>|'set', qty }
+       или { product: 'cert', work: <id сертификата>, qty } */
   function line(data, it) {
     if (!it || typeof it !== 'object') return err('bad_item', it);
     var max = (data.shop && data.shop.maxQty) || 10;
@@ -128,6 +129,16 @@
         receiptName: clean('Открытка 10x15 см, ' + card.title)
       };
     }
+    if (it.product === 'cert') {
+      var ct = data.products.cert, ci = ct && !ct.hidden ? byId(ct.items, it.work) : null;
+      if (!ci) return err('bad_work', it);
+      if (!(ci.price > 0)) return err('bad_price', it);
+      return {
+        ok: true, key: key(it), kind: 'cert', product: 'cert', work: ci.id, qty: qty, price: ci.price, sum: ci.price * qty,
+        certKind: ci.kind, title: ct.title, detail: ci.title, workTitle: ci.title, img: ci.img, ratio: 1000 / 707,
+        receiptName: clean(ct.title + ' ' + ci.title.replace('₽', 'руб.'))
+      };
+    }
     return err('bad_product', it);
   }
 
@@ -173,6 +184,12 @@
     return out;
   }
 
+  // Заказ только из сертификатов: доставка не нужна, всё приходит на email
+  function isDigital(lines) {
+    var good = (lines || []).filter(function (l) { return l && l.ok; });
+    return good.length > 0 && good.every(function (l) { return l.kind === 'cert'; });
+  }
+
   function quote(data, items) {
     var lines = (items || []).map(function (it) { return line(data, it); });
     var bad = lines.filter(function (l) { return !l.ok; });
@@ -180,7 +197,7 @@
     lines.forEach(function (l) { if (l.ok) goods += l.sum; });
     var disc = cardDiscount(data, lines);
     return { ok: !bad.length && lines.length > 0, lines: lines, errors: bad, subtotal: goods, discount: disc.amount, discountInfo: disc,
-      goods: goods - disc.amount, packages: packages(data, lines) };
+      goods: goods - disc.amount, packages: packages(data, lines), digital: isDigital(lines) };
   }
 
   // Способ доставки может не брать крупные посылки: maxPackSide в каталоге — предел
@@ -207,6 +224,6 @@
   return {
     ratio: ratio, fit: fit, cut: cut, orient: orient, byId: byId, sizesFor: sizesFor, minPrice: minPrice,
     dims: dims, sizeLabel: sizeLabel, clean: clean, key: key, line: line, packages: packages, quote: quote,
-    methodOk: methodOk, packing: packing, setCards: setCards, cardDiscount: cardDiscount
+    methodOk: methodOk, packing: packing, setCards: setCards, cardDiscount: cardDiscount, isDigital: isDigital
   };
 });
